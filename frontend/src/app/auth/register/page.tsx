@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import Link from 'next/link'
+import { User, Mail, Lock, UserPlus, GraduationCap } from 'lucide-react'
 
 export default function Register() {
   const router = useRouter()
@@ -16,30 +17,88 @@ export default function Register() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError('')
+    
+    if (form.password.length < 6) {
+      setError('Password minimal 6 karakter')
+      return
+    }
+    
     setLoading(true)
     try {
       await authAPI.register(form)
-      router.push('/auth/login?success=true')
+      router.push('/auth/login?registered=true')
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Registration failed')
+      setError(err.response?.data?.error || 'Registrasi gagal. Username atau email mungkin sudah digunakan')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <Card className="w-full max-w-md">
-        <h1 className="text-3xl font-bold mb-6 text-center">Register</h1>
-        {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
-        <form onSubmit={handleSubmit}>
-          <Input label="Username" value={form.username} onChange={(e) => setForm({...form, username: e.target.value})} required />
-          <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})} required />
-          <Input label="Password" type="password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} required />
-          <Button type="submit" className="w-full" loading={loading}>Register</Button>
-        </form>
-        <p className="text-center mt-4">Have account? <Link href="/auth/login" className="text-blue-600">Login</Link></p>
-      </Card>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8 animate-fadeIn">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl mb-4 shadow-lg">
+            <GraduationCap className="h-8 w-8 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Bergabung dengan Kami</h1>
+          <p className="text-gray-600">Daftar akun Talenta UMS Anda</p>
+        </div>
+
+        <Card className="shadow-2xl border-0 animate-fadeIn">
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-600 text-sm text-center font-medium">{error}</p>
+            </div>
+          )}
+          
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label="Username"
+              icon={<User className="h-5 w-5" />}
+              value={form.username}
+              onChange={(e) => setForm({...form, username: e.target.value})}
+              placeholder="Pilih username unik"
+              required
+            />
+            <Input
+              label="Email"
+              type="email"
+              icon={<Mail className="h-5 w-5" />}
+              value={form.email}
+              onChange={(e) => setForm({...form, email: e.target.value})}
+              placeholder="email@ums.ac.id"
+              required
+            />
+            <Input
+              label="Password"
+              type="password"
+              icon={<Lock className="h-5 w-5" />}
+              value={form.password}
+              onChange={(e) => setForm({...form, password: e.target.value})}
+              placeholder="Minimal 6 karakter"
+              required
+            />
+            
+            <Button type="submit" className="w-full" size="lg" loading={loading}>
+              <UserPlus className="h-5 w-5 mr-2" />
+              {loading ? 'Mendaftar...' : 'Daftar Sekarang'}
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-gray-600">
+              Sudah punya akun?{' '}
+              <Link href="/auth/login" className="text-blue-600 hover:text-blue-700 font-semibold transition-colors">
+                Login Di Sini
+              </Link>
+            </p>
+          </div>
+        </Card>
+
+        <p className="text-center text-sm text-gray-500 mt-6">Platform Talenta Mahasiswa UMS</p>
+      </div>
     </div>
   )
 }
