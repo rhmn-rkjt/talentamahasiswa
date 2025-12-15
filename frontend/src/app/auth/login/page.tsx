@@ -26,6 +26,24 @@ export default function Login() {
       localStorage.setItem('access_token', res.data.tokens.access)
       localStorage.setItem('refresh_token', res.data.tokens.refresh)
       setAuth(res.data.user, res.data.tokens.access)
+      
+      // Check if user is admin and redirect accordingly
+      try {
+        const adminCheck = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/accounts/admin/check/`, {
+          headers: { 'Authorization': `Bearer ${res.data.tokens.access}` }
+        })
+        
+        if (adminCheck.ok) {
+          const adminData = await adminCheck.json()
+          if (adminData.is_admin) {
+            router.push('/admin-panel')
+            return
+          }
+        }
+      } catch {
+        // Not admin, continue to dashboard
+      }
+      
       router.push('/dashboard')
     } catch (err: any) {
       setError(err.response?.data?.error || 'Username atau password salah')
@@ -35,21 +53,21 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-4">
       <div className="w-full max-w-md">
         {/* Logo & Title */}
         <div className="text-center mb-8 animate-fadeIn">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl mb-4 shadow-lg">
             <GraduationCap className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Selamat Datang Kembali</h1>
-          <p className="text-gray-600">Login ke akun Talenta UMS Anda</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Selamat Datang Kembali</h1>
+          <p className="text-gray-600 dark:text-gray-400">Login ke akun Talenta UMS Anda</p>
         </div>
 
-        <Card className="shadow-2xl border-0 animate-fadeIn">
+        <Card className="shadow-2xl border-0 dark:bg-gray-900 dark:border-gray-800 animate-fadeIn">
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-red-600 text-sm text-center font-medium">{error}</p>
+            <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg">
+              <p className="text-red-600 dark:text-red-400 text-sm text-center font-medium">{error}</p>
             </div>
           )}
           
@@ -84,16 +102,16 @@ export default function Login() {
           </form>
 
           <div className="mt-6 text-center">
-            <p className="text-gray-600">
+            <p className="text-gray-600 dark:text-gray-400">
               Belum punya akun?{' '}
-              <Link href="/auth/register" className="text-blue-600 hover:text-blue-700 font-semibold transition-colors">
+              <Link href="/auth/register" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold transition-colors">
                 Daftar Sekarang
               </Link>
             </p>
           </div>
         </Card>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p className="text-center text-sm text-gray-500 dark:text-gray-500 mt-6">
           Platform Talenta Mahasiswa UMS
         </p>
       </div>

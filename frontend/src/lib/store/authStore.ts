@@ -24,6 +24,8 @@ export const useAuthStore = create<AuthState>()(
       setAuth: (user: User, token: string) => set({ user, token, isAuthenticated: true }),
       logout: () => {
         localStorage.removeItem('access_token')
+        localStorage.removeItem('refresh_token')
+        localStorage.removeItem('session_key') // Clear session for anonymous tracking
         set({ user: null, token: null, isAuthenticated: false })
       },
     }),
