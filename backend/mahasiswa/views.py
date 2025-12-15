@@ -172,10 +172,22 @@ class MahasiswaListCreateView(generics.ListCreateAPIView):
             import json
             try:
                 pengalaman_list = json.loads(pengalaman_data) if isinstance(pengalaman_data, str) else pengalaman_data
-                # Note: You'll need to create a Pengalaman model if it doesn't exist
-                # For now, we'll skip this part
-            except (json.JSONDecodeError, TypeError):
-                pass
+                from .models import Pengalaman
+                # Clear existing and create new
+                mahasiswa.pengalaman.all().delete()
+                for exp in pengalaman_list:
+                    if exp.get('posisi') and exp.get('organisasi'):
+                        Pengalaman.objects.create(
+                            mahasiswa=mahasiswa,
+                            posisi=exp.get('posisi', ''),
+                            organisasi=exp.get('organisasi', ''),
+                            tahun_mulai=exp.get('tahun_mulai', ''),
+                            tahun_selesai=exp.get('tahun_selesai', ''),
+                            deskripsi=exp.get('deskripsi', '')
+                        )
+                print(f"[CREATE] Created {len(pengalaman_list)} pengalaman entries")
+            except (json.JSONDecodeError, TypeError) as e:
+                print(f"[CREATE] Error parsing pengalaman: {e}")
 
 
 class MahasiswaDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -307,7 +319,6 @@ def track_profile_view(request, pk):
 
 
 @api_view(['GET'])
-@api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_current_user_profile(request):
     """Get current authenticated user's mahasiswa profile"""
@@ -318,8 +329,14 @@ def get_current_user_profile(request):
     except Mahasiswa.DoesNotExist:
         return Response({
             'error': 'No profile found',
-            'message': 'You have not created a profile yet'
-        }, status=status.HTTP_404_NOT_FOUND)
+            'message': 'You have not created a profile yet',
+            'has_profile': False,
+            'user': {
+                'id': request.user.id,
+                'username': request.user.username,
+                'email': request.user.email
+            }
+        }, status=status.HTTP_200_OK)
 
 
 @api_view(['GET'])

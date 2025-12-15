@@ -76,6 +76,16 @@ export default function Dashboard() {
       const res = await mahasiswaAPI.getMyProfile()
       const profileData = res.data
       
+      // Check if user has profile
+      if (profileData.has_profile === false) {
+        console.log('No existing profile found - will create new')
+        // Set default email from user data if available
+        if (profileData.user?.email) {
+          setForm(prev => ({ ...prev, email: profileData.user.email }))
+        }
+        return
+      }
+      
       console.log('Found existing profile:', profileData)
       setProfile(profileData)
       const loadedForm = {
@@ -115,12 +125,7 @@ export default function Dashboard() {
         setPengalaman(profileData.pengalaman)
       }
     } catch (err: any) {
-      // 404 means no profile yet - that's OK
-      if (err.response?.status === 404) {
-        console.log('No existing profile found - will create new')
-      } else {
-        console.error('Error loading profile:', err)
-      }
+      console.log('No existing profile found - will create new')
     }
   }
 
@@ -151,33 +156,38 @@ export default function Dashboard() {
     }
     setImageToCrop('')
     
-    // Auto-upload foto profil langsung ke server
-    try {
-      setLoading(true)
-      const formData = new FormData()
-      formData.append('foto_profil', croppedFile)
-      
-      console.log('Uploading profile photo...')
-      await mahasiswaAPI.create(formData)
-      
-      // Cleanup temporary preview URL setelah upload sukses
-      URL.revokeObjectURL(tempPreviewUrl)
-      
-      // Reload profile to get updated photo URL from server
-      await loadProfile()
-      
-      // Clear local file state karena sudah di server
-      setPhotoFile(null)
-      
-      alert('✅ Foto profil berhasil diupload!')
-    } catch (err: any) {
-      console.error('Photo upload error:', err)
-      alert('❌ Gagal mengupload foto profil. Silakan coba lagi.')
-      
-      // Cleanup on error juga
-      URL.revokeObjectURL(tempPreviewUrl)
-    } finally {
-      setLoading(false)
+    // Jika profil sudah ada, auto-upload foto profil langsung ke server
+    if (profile) {
+      try {
+        setLoading(true)
+        const formData = new FormData()
+        formData.append('foto_profil', croppedFile)
+        
+        console.log('Uploading profile photo...')
+        await mahasiswaAPI.create(formData)
+        
+        // Cleanup temporary preview URL setelah upload sukses
+        URL.revokeObjectURL(tempPreviewUrl)
+        
+        // Reload profile to get updated photo URL from server
+        await loadProfile()
+        
+        // Clear local file state karena sudah di server
+        setPhotoFile(null)
+        
+        alert('✅ Foto profil berhasil diupload!')
+      } catch (err: any) {
+        console.error('Photo upload error:', err)
+        alert('❌ Gagal mengupload foto profil. Silakan coba lagi.')
+        
+        // Cleanup on error juga
+        URL.revokeObjectURL(tempPreviewUrl)
+      } finally {
+        setLoading(false)
+      }
+    } else {
+      // Jika belum ada profil, simpan foto untuk diupload nanti saat save profile
+      console.log('Profile not created yet, photo will be uploaded with profile data')
     }
   }
 
