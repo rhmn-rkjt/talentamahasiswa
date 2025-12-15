@@ -307,6 +307,7 @@ def track_profile_view(request, pk):
 
 
 @api_view(['GET'])
+@api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_current_user_profile(request):
     """Get current authenticated user's mahasiswa profile"""
